@@ -236,6 +236,7 @@ class BaseAgentEnv(gym.Env[str, str], ABC):
             "seed": task.seed,
             "difficulty": task.difficulty,
             "max_steps": self._max_steps,
+            **self._extra_info(),
         }
         return obs, info
 
@@ -319,6 +320,7 @@ class BaseAgentEnv(gym.Env[str, str], ABC):
             "step_idx": self._step_idx,
             "parsed_tool": parsed_call.tool if parsed_call else None,
             "total_reward": self._total_reward,
+            **self._extra_info(),
         }
         if verification is not None:
             step_info["verification"] = verification.to_dict()
@@ -377,6 +379,10 @@ class BaseAgentEnv(gym.Env[str, str], ABC):
     # ------------------------------------------------------------------
     # Subclass Hooks
     # ------------------------------------------------------------------
+
+    def _extra_info(self) -> dict[str, Any]:
+        """Optional per-step metadata hook for subclasses."""
+        return {}
 
     @abstractmethod
     async def _setup_episode(self, task: Task) -> str:
