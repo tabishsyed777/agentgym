@@ -70,7 +70,7 @@ _DOM_EXTRACT_JS = r"""
       }
 
       if (textTags.has(tag)) {
-        // Capture direct/shallow text without duplicating child interactive labels unnecessarily
+        // Capture shallow text without duplicating child interactive labels
         const clone = node.cloneNode(true);
         clone.querySelectorAll('a,button,input,select,textarea').forEach(c => c.remove());
         const txt = (clone.innerText || clone.textContent || '').replace(/\s+/g, ' ').trim();
@@ -81,11 +81,23 @@ _DOM_EXTRACT_JS = r"""
             lines.push(txt);
           }
         }
+        for (const child of node.children || []) {
+          walk(child);
+        }
+        return;
       }
-    }
 
-    for (const child of node.children || []) {
-      walk(child);
+      for (const child of node.childNodes || []) {
+        if (child.nodeType === 3) {
+          const raw = (child.textContent || '').replace(/\s+/g, ' ').trim();
+          if (raw) {
+            lines.push(raw);
+          }
+        } else if (child.nodeType === 1) {
+          walk(child);
+        }
+      }
+      return;
     }
   };
 
