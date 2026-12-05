@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-type-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install package and dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,analysis]"
+
+      - name: Install Playwright Chromium browser
+        run: |
+          python -m playwright install --with-deps chromium
+
+      - name: Check formatting (ruff)
+        run: ruff format --check src scripts tests
+
+      - name: Run linter (ruff)
+        run: ruff check src scripts tests
+
+      - name: Run strict type checker (mypy)
+        run: mypy src scripts
+
+      - name: Run test suite (pytest)
+        run: pytest -p no:cacheprovider -v

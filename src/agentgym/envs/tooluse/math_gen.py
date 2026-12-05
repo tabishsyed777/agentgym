@@ -50,8 +50,8 @@ def _build_d1_pricing(rng: random.Random) -> GeneratedMathTask:
         difficulty=1,
         prompt=prompt,
         expected_answer=final_total,
-        atol=0.015,
-        rtol=1e-5,
+        atol=0.0051,
+        rtol=1e-7,
     )
 
 
@@ -81,8 +81,8 @@ def _build_d2_compound_recurrence(rng: random.Random) -> GeneratedMathTask:
         difficulty=2,
         prompt=prompt,
         expected_answer=answer,
-        atol=0.02,
-        rtol=1e-5,
+        atol=0.0051,
+        rtol=1e-7,
     )
 
 
@@ -142,8 +142,8 @@ def _build_d3_json_aggregation(rng: random.Random) -> GeneratedMathTask:
         prompt=prompt,
         data_files={"dataset.json": json.dumps(records, indent=2)},
         expected_answer=weighted_avg_rate,
-        atol=1e-3,
-        rtol=1e-4,
+        atol=5e-5,
+        rtol=1e-7,
     )
 
 
@@ -196,8 +196,8 @@ def _build_d4_csv_tiered_analysis(rng: random.Random) -> GeneratedMathTask:
         prompt=prompt,
         data_files={"transactions.csv": buf.getvalue()},
         expected_answer=expected,
-        atol=0.02,
-        rtol=1e-4,
+        atol=0.0051,
+        rtol=1e-7,
     )
 
 

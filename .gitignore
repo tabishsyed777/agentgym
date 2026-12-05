@@ -19,3 +19,5 @@ runs/
 checkpoints/
 wandb/
 .DS_Store
+audit/
+*.zip

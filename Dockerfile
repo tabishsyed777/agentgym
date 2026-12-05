@@ -12,11 +12,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN useradd --create-home --shell /bin/bash agent
 WORKDIR /app
 
-COPY pyproject.toml ./
+COPY pyproject.toml README.md LICENSE ./
 COPY docs/ ./docs/
 COPY src/ ./src/
+COPY scripts/ ./scripts/
+COPY configs/ ./configs/
+COPY tests/ ./tests/
 
-RUN pip install --upgrade pip && pip install -e ".[dev]"
+RUN pip install --upgrade pip \
+    && pip install -e ".[dev,analysis]" \
+    && python -m playwright install --with-deps chromium
 
 USER agent
-CMD ["pytest"]
+CMD ["pytest", "-p", "no:cacheprovider", "-v"]

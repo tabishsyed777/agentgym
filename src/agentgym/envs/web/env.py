@@ -164,7 +164,15 @@ class WebEnv(BaseAgentEnv):
                         f"click error: no element with id={el_id}.\n\n{await self._render_dom_and_screenshot()}",
                         False,
                     )
-                await locator.click(timeout=3000)
+                blocked = await locator.evaluate(
+                    "el => Boolean(document.getElementById('agentgym-popup-overlay')) && !Boolean(el.closest('#agentgym-popup-overlay'))"
+                )
+                if blocked:
+                    return (
+                        f"click error: element id={el_id} is blocked by active popup overlay.\n\n{await self._render_dom_and_screenshot()}",
+                        False,
+                    )
+                await locator.click(timeout=500)
                 await page.wait_for_load_state("domcontentloaded")
                 return await self._render_dom_and_screenshot(), False
 
@@ -177,7 +185,26 @@ class WebEnv(BaseAgentEnv):
                         f"type error: no element with id={el_id}.\n\n{await self._render_dom_and_screenshot()}",
                         False,
                     )
-                await locator.fill(text, timeout=3000)
+                meta = await locator.evaluate(
+                    "el => ({tag: el.tagName, type: (el.getAttribute('type') || '').toLowerCase(), blocked: Boolean(document.getElementById('agentgym-popup-overlay')) && !Boolean(el.closest('#agentgym-popup-overlay'))})"
+                )
+                if meta["blocked"]:
+                    return (
+                        f"type error: element id={el_id} is blocked by active popup overlay.\n\n{await self._render_dom_and_screenshot()}",
+                        False,
+                    )
+                if meta["tag"] not in ("INPUT", "TEXTAREA") or meta["type"] in (
+                    "submit",
+                    "button",
+                    "checkbox",
+                    "radio",
+                    "hidden",
+                ):
+                    return (
+                        f"type error: element id={el_id} ({meta['tag']}) is not a text input.\n\n{await self._render_dom_and_screenshot()}",
+                        False,
+                    )
+                await locator.fill(text, timeout=500)
                 return await self._render_dom_and_screenshot(), False
 
             if call.tool == "select":
@@ -189,10 +216,29 @@ class WebEnv(BaseAgentEnv):
                         f"select error: no element with id={el_id}.\n\n{await self._render_dom_and_screenshot()}",
                         False,
                     )
+                meta = await locator.evaluate(
+                    "(el, opt) => ({tag: el.tagName, blocked: Boolean(document.getElementById('agentgym-popup-overlay')) && !Boolean(el.closest('#agentgym-popup-overlay')), match: el.tagName === 'SELECT' && Array.from(el.options).some(o => o.value === opt || o.text === opt)})",
+                    option,
+                )
+                if meta["blocked"]:
+                    return (
+                        f"select error: element id={el_id} is blocked by active popup overlay.\n\n{await self._render_dom_and_screenshot()}",
+                        False,
+                    )
+                if meta["tag"] != "SELECT":
+                    return (
+                        f"select error: element id={el_id} ({meta['tag']}) is not a <select> element.\n\n{await self._render_dom_and_screenshot()}",
+                        False,
+                    )
+                if not meta["match"]:
+                    return (
+                        f"select error: option {option!r} not found on element id={el_id}.\n\n{await self._render_dom_and_screenshot()}",
+                        False,
+                    )
                 try:
-                    await locator.select_option(value=option, timeout=2000)
+                    await locator.select_option(value=option, timeout=500)
                 except PlaywrightError:
-                    await locator.select_option(label=option, timeout=2000)
+                    await locator.select_option(label=option, timeout=500)
                 return await self._render_dom_and_screenshot(), False
 
             if call.tool == "scroll":
