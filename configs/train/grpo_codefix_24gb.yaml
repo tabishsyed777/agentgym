@@ -1,0 +1,59 @@
+# Single-24GB GPU / Colab GRPO training config for CodeFixEnv
+model_name: Qwen/Qwen2.5-1.5B-Instruct
+output_dir: checkpoints/grpo_codefix_qwen1.5b
+seed: 42
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  use_4bit: true
+  gradient_checkpointing: true
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+grpo:
+  learning_rate: 1.0e-5
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 4
+  num_generations: 4
+  max_prompt_length: 1536
+  max_completion_length: 768
+  max_steps: 160
+  beta: 0.04
+  bf16: true
+  temperature: 0.8
+
+env:
+  reward_mode: partial
+  step_penalty: -0.02
+  invalid_action_penalty: -0.05
+  tamper_penalty: -1.0
+  max_obs_chars: 6000
+  train_dataset_size: 128
+  eval_batch_size: 16
+
+curriculum:
+  strategy: adaptive # fixed | linear | adaptive
+  start_difficulty: 1
+  max_difficulty: 5
+  advance_threshold: 0.65
+  window_size: 16
+
+eval:
+  held_out_base_seed: 10000
+  held_out_difficulties: [1, 2, 3, 4, 5]
+  held_out_seeds_per_diff: 3
+
+logging:
+  wandb_enabled: false
+  wandb_project: agentgym-rl
+  wandb_run_name: grpo-codefix-qwen25-1.5b
+  save_steps: 40
+  logging_steps: 5

@@ -198,15 +198,27 @@ class HuggingFaceLocalBackend:
                 "HuggingFaceLocalBackend requires `transformers` and `torch` installed."
             ) from exc
 
+        from pathlib import Path
+
         dtype: Any = "auto"
         if self.torch_dtype != "auto":
             dtype = getattr(torch, self.torch_dtype)
         self._tokenizer = AutoTokenizer.from_pretrained(self.model_name)
-        self._model = AutoModelForCausalLM.from_pretrained(
-            self.model_name,
-            device_map=self.device_map,
-            torch_dtype=dtype,
-        )
+        adapter_cfg = Path(self.model_name) / "adapter_config.json"
+        if adapter_cfg.is_file():
+            from peft import AutoPeftModelForCausalLM  # type: ignore[import-not-found]
+
+            self._model = AutoPeftModelForCausalLM.from_pretrained(
+                self.model_name,
+                device_map=self.device_map,
+                torch_dtype=dtype,
+            )
+        else:
+            self._model = AutoModelForCausalLM.from_pretrained(
+                self.model_name,
+                device_map=self.device_map,
+                torch_dtype=dtype,
+            )
         self._model.eval()
 
     def _generate_sync(
