@@ -251,3 +251,15 @@ docker run --rm agentgym:latest
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Runtime configuration
+
+| Variable | Use |
+| --- | --- |
+| OPENAI_BASE_URL | OpenAI-compatible endpoint, including a local Ollama endpoint ending in /v1 |
+| OPENAI_API_KEY | Optional credential for the compatible endpoint |
+| ANTHROPIC_API_KEY | Credential for the Anthropic backend |
+
+Run `sh examples/offline.sh` from the repository root for a one-seed tool-use baseline. Run `pytest tests/unit` for the transport regression and `pytest tests/integration tests/agents` for provider failures and multi-step episodes. Run `pytest` for the complete suite. The live OpenAI test requires an exported key.
+
+A failed connection gets one retry. A failed read ends the episode with truncated status because the provider may already have processed the request. The episode records the failure stage and exception type. The roadmap includes replayable provider failures and validation of token accounting across more compatible endpoints. See [contributing](CONTRIBUTING.md) and the [changelog](CHANGELOG.md).
