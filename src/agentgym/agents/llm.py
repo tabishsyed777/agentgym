@@ -3,12 +3,39 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any, Protocol, runtime_checkable
 
 import httpx
+
+_logger = logging.getLogger(__name__)
+
+
+class ModelResponseError(ValueError):
+    """The model endpoint returned an unusable completion."""
+
+
+async def _post_completion(
+    client: httpx.AsyncClient, url: str, headers: dict[str, str], payload: dict[str, Any]
+) -> dict[str, Any]:
+    try:
+        response = await client.post(url, headers=headers, json=payload)
+    except (httpx.ConnectError, httpx.ConnectTimeout):
+        _logger.warning("model_connect_retry", extra={"attempt": 1})
+        await asyncio.sleep(0.25)
+        response = await client.post(url, headers=headers, json=payload)
+    response.raise_for_status()
+    try:
+        data = response.json()
+    except ValueError as exc:
+        raise ModelResponseError("Model endpoint returned invalid JSON") from exc
+    if not isinstance(data, dict):
+        raise ModelResponseError("Expected a JSON object from the model endpoint")
+    return data
+
 
 # Approximate USD per 1M tokens (input, output) for cost tracking
 _MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
@@ -91,15 +118,16 @@ class OpenAICompatibleBackend:
             "max_tokens": max_tokens,
         }
         async with httpx.AsyncClient(timeout=self.timeout_s) as client:
-            resp = await client.post(
-                f"{self.base_url}/chat/completions",
-                headers=headers,
-                json=payload,
+            data = await _post_completion(
+                client, f"{self.base_url}/chat/completions", headers, payload
             )
-            resp.raise_for_status()
-            data = resp.json()
 
-        choice = data["choices"][0]["message"]["content"] or ""
+        try:
+            choice = data["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise ModelResponseError("Missing assistant message in model response") from exc
+        if not isinstance(choice, str) or not choice.strip():
+            raise ModelResponseError("Expected a nonempty assistant message")
         usage = data.get("usage", {})
         pt = int(usage.get("prompt_tokens", 0))
         ct = int(usage.get("completion_tokens", 0))
@@ -151,12 +179,20 @@ class AnthropicBackend:
             "anthropic-version": "2023-06-01",
         }
         async with httpx.AsyncClient(timeout=self.timeout_s) as client:
-            resp = await client.post(f"{self.base_url}/v1/messages", headers=headers, json=payload)
-            resp.raise_for_status()
-            data = resp.json()
+            data = await _post_completion(client, f"{self.base_url}/v1/messages", headers, payload)
 
-        blocks = data.get("content", [])
-        text = "".join(str(b.get("text", "")) for b in blocks if b.get("type") == "text")
+        blocks = data.get("content")
+        if not isinstance(blocks, list):
+            raise ModelResponseError("Missing content blocks in model response")
+        text = "".join(
+            block["text"]
+            for block in blocks
+            if isinstance(block, dict)
+            and block.get("type") == "text"
+            and isinstance(block.get("text"), str)
+        )
+        if not text.strip():
+            raise ModelResponseError("Expected a nonempty assistant message")
         usage = data.get("usage", {})
         pt = int(usage.get("input_tokens", 0))
         ct = int(usage.get("output_tokens", 0))

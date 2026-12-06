@@ -21,3 +21,8 @@ wandb/
 .DS_Store
 audit/
 *.zip
+
+.env
+.env.*
+!.env.example
+coverage.xml
