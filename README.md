@@ -258,6 +258,7 @@ For the tested Python 3.11 runtime, install with `python -m pip install -c const
 
 | Variable | Use |
 | --- | --- |
+| AGENTGYM_MODEL_TIMEOUT_SECONDS | Positive finite HTTP timeout in seconds. Defaults to 60. |
 | OPENAI_BASE_URL | OpenAI-compatible endpoint, including a local Ollama endpoint ending in /v1 |
 | OPENAI_API_KEY | Optional credential for the compatible endpoint |
 | ANTHROPIC_API_KEY | Credential for the Anthropic backend |

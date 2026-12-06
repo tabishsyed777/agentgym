@@ -11,6 +11,8 @@ from typing import Any, Protocol, runtime_checkable
 
 import httpx
 
+from agentgym.agents.config import TransportConfig
+
 _logger = logging.getLogger(__name__)
 
 
@@ -92,14 +94,14 @@ class OpenAICompatibleBackend:
         *,
         api_key: str | None = None,
         base_url: str | None = None,
-        timeout_s: float = 60.0,
+        timeout_s: float | None = None,
     ) -> None:
         self.model_name = model
         self.api_key = api_key or os.environ.get("OPENAI_API_KEY", "")
         self.base_url = (
             base_url or os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
         ).rstrip("/")
-        self.timeout_s = timeout_s
+        self.timeout_s = TransportConfig.resolve(timeout_s).timeout_s
 
     async def generate(
         self,
@@ -148,12 +150,12 @@ class AnthropicBackend:
         *,
         api_key: str | None = None,
         base_url: str = "https://api.anthropic.com",
-        timeout_s: float = 60.0,
+        timeout_s: float | None = None,
     ) -> None:
         self.model_name = model
         self.api_key = api_key or os.environ.get("ANTHROPIC_API_KEY", "")
         self.base_url = base_url.rstrip("/")
-        self.timeout_s = timeout_s
+        self.timeout_s = TransportConfig.resolve(timeout_s).timeout_s
 
     async def generate(
         self,
