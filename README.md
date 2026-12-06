@@ -254,6 +254,8 @@ MIT — see [LICENSE](LICENSE).
 
 ## Runtime configuration
 
+For the tested Python 3.11 runtime, install with `python -m pip install -c constraints-ci.txt -e ".[dev,analysis]"`. The constraints capture the packages resolved by the successful CI run.
+
 | Variable | Use |
 | --- | --- |
 | OPENAI_BASE_URL | OpenAI-compatible endpoint, including a local Ollama endpoint ending in /v1 |
