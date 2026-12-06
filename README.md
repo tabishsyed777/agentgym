@@ -7,8 +7,7 @@
 [![CI](https://github.com/tabishsyed777/agentgym/actions/workflows/ci.yml/badge.svg)](https://github.com/tabishsyed777/agentgym/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Gymnasium](https://img.shields.io/badge/Gymnasium-1.0%2B-008080.svg)](https://gymnasium.farama.org/)
-[![Tests](https://img.shields.io/badge/tests-110%2F110%20passing-brightgreen.svg)](docs/REPORT.md)
-[![Coverage](https://img.shields.io/badge/coverage-93.26%25-brightgreen.svg)](docs/REPORT.md)
+[![Coverage target 85%](https://img.shields.io/badge/coverage_target-85%25-blue)](.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 *Built by [Tabish Syed](https://github.com/tabishsyed777) — zero LLM-as-judge noise. Seeded multi-difficulty tasks, isolated execution, tamper-resistant verifiers, ReAct harnesses, reward-hacking audits, and single-24GB-GPU GRPO training.*
@@ -217,7 +216,7 @@ agentgym/
 │   ├── eval/                       # EvalRunner & Markdown/CSV reporters
 │   ├── training/                   # DifficultyCurriculum, RolloutBatcher, TRL GRPO reward loop
 │   └── analysis/                   # RewardHackingAuditor, ablations, matplotlib curves
-└── tests/                          # 110 unit, integration, anti-tamper & QA regression tests (93.26% cov)
+└── tests/                          # Unit, integration, anti-tamper and QA regression tests
 ```
 
 ---
