@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
 
 - Retry a failed provider connection once and report malformed model envelopes.
 - Record provider failures as truncated episodes with structured failure details.
