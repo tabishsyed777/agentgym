@@ -7,8 +7,10 @@ import re
 import time
 from typing import Any
 
+import httpx
+
 from agentgym.agents.base import AgentPolicy, EpisodeMetrics, PolicyResponse, PolicyTurn
-from agentgym.agents.llm import LLMBackend
+from agentgym.agents.llm import LLMBackend, ModelResponseError
 from agentgym.core.env import BaseAgentEnv
 from agentgym.core.parser import parse_tool_call
 from agentgym.core.types import ActionParseError
@@ -150,7 +152,12 @@ class ReActHarness:
         last_info: dict[str, Any] = {}
 
         for step_idx in range(1, self.max_turns_safety + 1):
-            resp = await policy.act(obs, history)
+            try:
+                resp = await policy.act(obs, history)
+            except (httpx.HTTPError, ModelResponseError) as exc:
+                truncated = True
+                last_info = {"verification": {"error": type(exc).__name__, "stage": "policy"}}
+                break
             prompt_tokens += resp.prompt_tokens
             completion_tokens += resp.completion_tokens
             cost_usd += resp.cost_usd
