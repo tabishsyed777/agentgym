@@ -1,6 +1,6 @@
 # AgentGym Architecture Specification
 
-> **Status:** Phase 0 — Architecture & Interface Design (no runtime implementation)  
+> **Design history.** This document records the original Phase 0 architecture proposal. See the [root README](../README.md) and [Technical Report](REPORT.md) for the shipped implementation and measured results.  
 > **Target Runtime:** Python 3.11+, Gymnasium `>=1.0`, Asyncio, Docker (with subprocess fallback)
 
 AgentGym is a suite of procedurally generated, verifiable-reward reinforcement learning (RL) environments for LLM agents across **code debugging (`CodeFixEnv`)**, **verifiable tool use (`ToolUseEnv`)**, and **web/computer use (`WebEnv`)**.

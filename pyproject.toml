@@ -9,6 +9,23 @@ description = "Verifiable-reward RL environments for LLM agents across coding, t
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
+authors = [{ name = "Tabish Syed" }]
+keywords = [
+    "reinforcement-learning",
+    "llm-agents",
+    "gymnasium",
+    "grpo",
+    "verifiable-rewards",
+    "playwright",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "fastapi>=0.115.0",
     "gymnasium>=1.0.0",
@@ -39,6 +56,11 @@ train = [
 analysis = [
     "matplotlib>=3.9.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/tabishsyed777/agentgym"
+Repository = "https://github.com/tabishsyed777/agentgym"
+Issues = "https://github.com/tabishsyed777/agentgym/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/agentgym"]

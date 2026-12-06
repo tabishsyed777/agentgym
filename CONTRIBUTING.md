@@ -5,7 +5,7 @@ Thanks for contributing to **AgentGym**! Please read this guide to set up your d
 ## Development Setup
 
 ```bash
-git clone https://github.com/<your-username>/agentgym.git
+git clone https://github.com/tabishsyed777/agentgym.git
 cd agentgym
 python3.11 -m venv .venv
 source .venv/bin/activate

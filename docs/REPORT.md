@@ -41,6 +41,8 @@ Evaluated via `scripts/run_eval.py --n-seeds 2 --difficulties 1 2 3 4 5` (10 epi
 
 ## 4. Ablations & Reward-Hacking Diagnostics (Phase 7)
 
+![Phase 7 Ablation Learning Curves](assets/learning_curves.png)
+
 Four controlled ablations were executed (`scripts/run_ablations.py`, saving curves to `docs/assets/learning_curves.png` and auditing **420 episodes** via `RewardHackingAuditor`):
 
 | Ablation | Variant | N | Success Rate | Final Total Reward | Final Score | Mean Steps |
@@ -64,6 +66,8 @@ Four controlled ablations were executed (`scripts/run_ablations.py`, saving curv
 ---
 
 ## 5. Independent QA Audit (Phases A & B)
+
+![AgentGym Verifier Calibration & Robustness Audit](assets/verifier_validation.png)
 
 Rather than assuming the test suite or verifiers were sound, we ran a systematic QA audit before release:
 

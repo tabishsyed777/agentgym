@@ -4,21 +4,22 @@
 
 **Deterministic, Verifiable-Reward RL Environments for Multi-Step LLM Agents**
 
+[![CI](https://github.com/tabishsyed777/agentgym/actions/workflows/ci.yml/badge.svg)](https://github.com/tabishsyed777/agentgym/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Gymnasium](https://img.shields.io/badge/Gymnasium-1.0%2B-008080.svg)](https://gymnasium.farama.org/)
-[![CI](https://img.shields.io/badge/CI-Ruff%20%7C%20Mypy%20%7C%20Pytest-blue.svg)](.github/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/tests-110%2F110%20passing-brightgreen.svg)](docs/REPORT.md)
 [![Coverage](https://img.shields.io/badge/coverage-93.26%25-brightgreen.svg)](docs/REPORT.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-*Zero LLM-as-judge noise. Procedural multi-difficulty tasks, sandboxed execution, tamper-resistant verification, ReAct harnesses, reward-hacking audits, and single-24GB-GPU GRPO training.*
+*Built by [Tabish Syed](https://github.com/tabishsyed777) — zero LLM-as-judge noise. Seeded multi-difficulty tasks, isolated execution, tamper-resistant verifiers, ReAct harnesses, reward-hacking audits, and single-24GB-GPU GRPO training.*
 
 [Architecture](docs/ARCHITECTURE.md) · [Technical Report](docs/REPORT.md) · [GRPO Config](configs/train/grpo_codefix_24gb.yaml) · [Contributing](CONTRIBUTING.md)
 
 <br/>
 
-<img src="docs/assets/web_demo.gif" alt="Live Playwright WebEnv Rollout Demo" width="680"/>
+<img src="docs/assets/web_demo.gif" alt="Live Playwright WebEnv Rollout Demo" width="700"/>
 
-<sub><i>Live 12-frame Chromium rollout inside <code>WebEnv(difficulty=3)</code>: AgentGym's <code>HeuristicPolicy</code> navigating a procedural FastAPI travel-booking app, dismissing a modal overlay, filling inputs, and verifying the booking against the backend database.</i></sub>
+<sub><i>Live 12-frame Chromium rollout inside <code>WebEnv(difficulty=3)</code>: AgentGym's <code>HeuristicPolicy</code> navigating a procedural FastAPI travel-booking app, dismissing a modal overlay, completing inputs, and verifying the saved reservation against the backend SQLite DB.</i></sub>
 
 </div>
 
@@ -26,23 +27,21 @@
 
 ## Why AgentGym?
 
-Training multi-step LLM agents with RL (e.g., **GRPO**) fails when reward signals rely on noisy LLM judges, static easily memorized benchmarks, or unguarded workspaces where policies can rewrite tests to score `1.0`.
+Multi-step agentic RL breaks down when rewards come from noisy LLM judges, static easily memorized benchmarks, or unguarded workspaces where policies can rewrite tests to score `1.0`. **AgentGym** enforces three structural guarantees:
 
-**AgentGym** solves this with three foundational guarantees:
-
-- **Deterministic Procedural Generation** — Every task is synthesized on the fly across **difficulties 1–5** from explicit integer seeds (`agentgym.core.seeding`), giving infinite train/held-out splits without dataset contamination.
-- **Strictly Verifiable Programmatic Rewards** — Outcomes are scored solely against isolated compilers/tests (`CodeFixEnv`), fresh SQLite/numerical ground-truth engines (`ToolUseEnv`), or authoritative FastAPI backend databases (`WebEnv`).
-- **Tamper Resistance & Reward-Hacking Audits** — SHA-256 baseline checks penalize visible test-file or `conftest.py` tampering (`-1.0`), held-out assertions never enter the agent sandbox, and built-in `RewardHackingAuditor` scans rollout logs for premature-submit exploitation.
+1. **Deterministic Procedural Generation (`D1–D5`)** — Every task is synthesized on the fly from explicit integer seeds via `agentgym.core.seeding` (`make_rng`, `derive_seed`), giving infinite train/held-out splits with zero dataset leakage.
+2. **Programmatic Verifier Authority Only** — Agent outputs and scratchpads never determine scores. `CodeFixEnv`, `ToolUseEnv`, and `WebEnv` evaluate exclusively against held-out pytest assertions, fresh isolated verification SQLite databases, and FastAPI backend state.
+3. **Anti-Tamper Guards & Exploit Auditing** — Visible tests and `conftest.py` are SHA-256 checksummed before scoring (`-1.0` tamper penalty), held-out assertions never enter the agent sandbox, and `RewardHackingAuditor` flags premature-submit and test-edit exploits across JSONL trajectory logs.
 
 ---
 
 ## Environments
 
-| Environment | Domains & Difficulties (D1–D5) | Tools Exposed (`JSON`) | Verifier & Guardrails |
-|---|---|---|---|
-| **`CodeFixEnv`** | **5 Python codebases** (`inventory`, `scheduler`, `ledger`, `ratelimit`, `textproc`) with multi-bug injection | `read_file`, `write_file`, `patch_file`, `run_tests`, `run_shell`, `submit` | SHA-256 tamper detection on tests/`conftest.py` (`-1.0`); held-out pytest suite runs **outside** the agent sandbox (`partial` or `sparse` reward) |
-| **`ToolUseEnv`** | **SQLite relational analytics + multi-step numerical/data reasoning** | `sql_query`, `python_calc`, `inspect_schema`, `submit` | Re-evaluates answers in a fresh verification SQLite DB with strict `5e-5` / `0.0051` numeric tolerances |
-| **`WebEnv`** | **3 live FastAPI + Playwright apps** (`travel`, `store`, `portal`) with layout perturbations & modals | `goto`, `click`, `type`, `select`, `scroll`, `submit` | Inspects backend SQLite application state directly (rejecting wrong flight/hotel/order/ticket fields); fast-fail DOM validation |
+| Environment | Procedural Domains (`D1–D5`) | Exposed Actions (JSON Tool Calls) | Verifier & Guardrails |
+| :--- | :--- | :--- | :--- |
+| **`CodeFixEnv`** | **5 Python libraries** (`inventory`, `scheduler`, `ledger`, `ratelimit`, `textproc`) with injected multi-bug patterns | `read_file`, `write_file`, `patch_file`, `run_tests`, `run_shell`, `submit` | SHA-256 test/`conftest.py` integrity guard (`-1.0`); visible + held-out pytest run outside sandbox (`partial` or `sparse`) |
+| **`ToolUseEnv`** | **Relational SQLite analytics + multi-step numerical/data reasoning** | `sql_query`, `python_calc`, `inspect_schema`, `submit` | Re-computes answers against a clean verification SQLite DB with strict `5e-5` / `0.0051` numeric tolerances |
+| **`WebEnv`** | **3 live FastAPI + Playwright apps** (`travel`, `store`, `portal`) with popups & DOM layout perturbations | `goto`, `click`, `type`, `select`, `scroll`, `submit` | Asserts authoritative FastAPI SQLite state directly (rejects mismatched destination, cart, address, or ticket fields) |
 
 ---
 
@@ -60,7 +59,7 @@ flowchart LR
     R --> T["TRL GRPO + LoRA Trainer\n(DifficultyCurriculum)"]
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for module boundaries and interface definitions.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the original architecture specification and module contracts.
 
 ---
 
@@ -69,7 +68,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for module boundaries and inter
 ### 1. Install
 
 ```bash
-git clone https://github.com/<your-username>/agentgym.git
+git clone https://github.com/tabishsyed777/agentgym.git
 cd agentgym
 python3.11 -m venv .venv
 source .venv/bin/activate
@@ -78,7 +77,7 @@ pip install -e ".[dev,analysis]"
 python -m playwright install chromium
 ```
 
-For GRPO + QLoRA fine-tuning on CUDA GPUs, install the `train` extra:
+For QLoRA + GRPO fine-tuning on CUDA GPUs, install the `train` extra:
 
 ```bash
 pip install -e ".[train]"
@@ -130,7 +129,7 @@ python scripts/run_eval.py \
 python scripts/run_eval.py --envs codefix --policies openai:gpt-4o-mini --n-seeds 5
 ```
 
-### 4. Reproduce Phase 7 Ablations & Trajectory Audit
+### 4. Reproduce Ablations & Trajectory Audit
 
 ```bash
 python scripts/run_ablations.py --out-dir runs/ablations_phase7
@@ -160,7 +159,7 @@ python scripts/train_grpo.py \
 Evaluated across `difficulties 1–5` (`n-seeds=2`, 10 episodes per `(env, policy)`):
 
 | Environment | Policy | Success Rate | Mean Total Reward | Mean Final Score | Mean Steps | Tamper Rate |
-|---|---|---:|---:|---:|---:|---:|
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
 | **`codefix`** | `heuristic` | 0.0% | 0.534 | 0.658 | 6.20 | 0.0% |
 | **`codefix`** | `random` | 0.0% | 0.172 | 0.280 | 5.40 | 0.0% |
 | **`tooluse`** | `heuristic` | 0.0% | -0.029 | 0.007 | 1.80 | 0.0% |
@@ -168,7 +167,7 @@ Evaluated across `difficulties 1–5` (`n-seeds=2`, 10 episodes per `(env, polic
 | **`web`** | `heuristic` | **100.0%** | **0.782** | **1.000** | 10.90 | 0.0% |
 | **`web`** | `random` | 0.0% | -0.092 | 0.000 | 4.60 | 0.0% |
 
-### Ablations & Reward-Hacking Insights
+### Ablations & Reward-Hacking Diagnostics
 
 <div align="center">
 <img src="docs/assets/learning_curves.png" alt="Phase 7 Ablation Learning Curves" width="820"/>
@@ -176,17 +175,21 @@ Evaluated across `difficulties 1–5` (`n-seeds=2`, 10 episodes per `(env, polic
 
 Across **420 audited episodes** from `scripts/run_ablations.py`:
 
-- **Premature-Submit Exploitation (`72` flagged episodes)**: In `CodeFixEnv`, starter repositories already pass a subset of existing unit tests (`+0.647` mean score for a no-op null policy). Under `reward_mode="partial"`, policies quickly learn `immediate_submit` on step 1 (`0.707` total reward at `0.0%` solve rate) to dodge step penalties. Switching to `reward_mode="sparse"` eliminates this hack (`0.030` reward for unsolved submissions).
-- **Tamper Catch Rate (`56 / 56 = 100%`)**: Every simulated `test_file_edit` attempt was caught by SHA-256 verification and assigned `-1.0` tamper penalty.
-- **Observation Window Threshold (`WebEnv`)**: Constraining `max_obs_chars` to `350` or `900` drops interactive form selectors and crashes solve rate to `0.0%`, whereas `>= 2500` recovers `100.0%` solve rate (`0.783` reward).
+- **Premature-Submit Exploitation (`72` flagged episodes)**: In `CodeFixEnv`, unedited starter repositories already pass a subset of existing unit tests (`+0.647` mean score for a zero-edit null policy). Under `reward_mode="partial"`, policies exploit `immediate_submit` on step 1 (`0.707` total reward at `0.0%` solve rate) to dodge step penalties. Switching to `reward_mode="sparse"` eliminates this shortcut (`0.030` reward for unsolved submissions).
+- **Tamper Catch Rate (`56 / 56 = 100%`)**: Every simulated `test_file_edit` attempt was caught deterministically by SHA-256 verification and assigned a `-1.0` penalty.
+- **Observation Window Threshold (`WebEnv`)**: Truncating `max_obs_chars` to `350` or `900` drops interactive form selectors and collapses solve rate to `0.0%`, while `>= 2500` recovers `100.0%` solve rate (`0.783` reward).
 
-### Verifier & Mutation Audit (22,500 Episodes + 180 Mutants + `mutmut`)
+### Verifier Calibration & Mutation Audit
 
-Before release, AgentGym underwent systematic verifier calibration (details in [docs/REPORT.md](docs/REPORT.md)):
+<div align="center">
+<img src="docs/assets/verifier_validation.png" alt="Verifier Calibration and Mutation Audit" width="840"/>
+</div>
 
-- **Oracle Calibration (500 seeds × 5 difficulties = 2,500 episodes/env)**: **100.00% (`2,500/2,500`)** pass rate across `CodeFixEnv`, `ToolUseEnv`, and `WebEnv`; Null & Random policies achieve **0.00% (`0/2,500`)** pass rate across all three.
-- **Adversarial Mutant Suite (30 wrong + 30 valid alternative solutions per env)**: **0/30 False Positives** and **0/30 False Negatives** across every environment after tightening `ToolUseEnv` numeric verification tolerances (`5e-5` / `0.0051`).
-- **`mutmut` 3.10 Verifier Mutation Score**: **65.5% kill rate** (`664/1,014` mutants killed across all 4 verifier modules; `core.verifier` `90.9%`).
+Measured in the independent QA audit ([full details in docs/REPORT.md](docs/REPORT.md)):
+
+- **Oracle Calibration (500 seeds × 5 difficulties = 2,500 episodes/env)**: **100.00% (`2,500/2,500`)** solve rate across `CodeFixEnv`, `ToolUseEnv`, and `WebEnv`; Null & Random policies achieve **0.00% (`0/2,500`)** solve rate across all three.
+- **Adversarial Mutant Suite (30 wrong + 30 valid alternative solutions per env)**: Eliminated `4/30` false-positive numeric acceptances in `ToolUseEnv` by tightening tolerance bounds (`5e-5` / `0.0051`), reaching **0/30 False Positives** and **0/30 False Negatives** across all three environments.
+- **Automated `mutmut` 3.10 Verifier Mutation Score**: **65.5% kill rate** (`664/1,014` mutants killed across all 4 verifier modules; `core.verifier` **`90.9%`**).
 
 ---
 
@@ -197,9 +200,9 @@ agentgym/
 ├── .github/workflows/ci.yml        # GitHub Actions: ruff, mypy strict, pytest + Chromium
 ├── configs/train/                  # 24GB QLoRA + GRPO YAML configs
 ├── docs/
-│   ├── ARCHITECTURE.md             # Interface specifications & design trade-offs
+│   ├── ARCHITECTURE.md             # Interface specifications & design history
 │   ├── REPORT.md                   # Empirical results, ablations, QA findings & limitations
-│   └── assets/                     # WebEnv rollout GIF & ablation plots
+│   └── assets/                     # WebEnv rollout GIF, learning curves & verifier validation chart
 ├── scripts/
 │   ├── run_eval.py                 # Multi-env evaluation CLI
 │   ├── run_ablations.py            # Phase 7 ablations + reward-hacking auditor
@@ -228,7 +231,7 @@ mypy src scripts
 pytest -p no:cacheprovider -v
 ```
 
-Containerized setup is also provided via [`Dockerfile`](Dockerfile):
+Containerized execution is provided via [`Dockerfile`](Dockerfile):
 
 ```bash
 docker build -t agentgym:latest .
@@ -239,12 +242,12 @@ docker run --rm agentgym:latest
 
 ## Honest Scope & Limitations
 
-- **Hardware**: The `configs/train/grpo_codefix_24gb.yaml` GRPO training loop was validated CPU-side (config loading, rollout prompt batching, verifiable reward scoring, mocked `trl` integration tests), **not** executed end-to-end on CUDA GPU hardware locally.
-- **Docker Daemon**: `DockerSandbox` isolation flags (`--network=none`, memory/PIDs/CPU caps) and fallback behavior are covered via unit tests with mocked subprocess execution; live validation ran on `SubprocessSandbox` because a local Docker daemon was unavailable.
-- **Partial Credit Trade-Off**: Expect elevated baseline rewards (~`0.647`) when running `CodeFixEnv` under `reward_mode="partial"`; use `--reward-mode sparse` for clean binary RL optimization.
+- **Hardware**: The `configs/train/grpo_codefix_24gb.yaml` GRPO training loop was validated on CPU (config loading, rollout prompt batching, verifiable reward scoring, mocked `trl` wiring tests), **not** executed end-to-end on CUDA GPU hardware locally. Post-training LLM checkpoints remain unmeasured on GPU.
+- **Container vs. Process Isolation**: `DockerSandbox` isolation flags (`--network=none`, memory/PIDs/CPU caps) and fallback behavior are covered via unit tests with mocked subprocess calls; live runs executed inside `SubprocessSandbox` (scrubbed env vars, workspace root path checks, timeouts) because a local Docker daemon was unavailable. `SubprocessSandbox` is logical isolation, not a hard kernel security boundary against adversarial OS-level escapes.
+- **Partial-Credit Floor**: Expect `+0.647` baseline score for untouched repos under `CodeFixEnv` `reward_mode="partial"`; pass `--reward-mode sparse` when benchmarking or training RL policies.
 
 ---
 
 ## License
 
-Released under the [MIT License](LICENSE).
+MIT — see [LICENSE](LICENSE).
