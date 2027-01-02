@@ -58,7 +58,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--reward-mode", choices=["partial", "sparse"], default="partial")
     parser.add_argument("--out-dir", type=Path, default=Path("runs/eval_latest"))
     parser.add_argument("--no-trajectories", action="store_true")
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.n_seeds < 1 or args.base_seed < 0:
+        parser.error("Use at least one seed and a non-negative base seed")
+    if any(level not in range(1, 6) for level in args.difficulties):
+        parser.error("Difficulty must be between 1 and 5")
+    for values in (args.envs, args.policies, args.difficulties):
+        if len(values) != len(set(values)):
+            parser.error("Duplicate environments, policies or levels distort the benchmark")
+    return args
 
 
 async def main_async() -> None:

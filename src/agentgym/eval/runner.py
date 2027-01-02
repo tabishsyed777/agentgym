@@ -262,6 +262,15 @@ class EvalRunner:
         output_dir: Path | None = None,
         log_trajectories: bool = True,
     ) -> tuple[list[EpisodeMetrics], list[EvalSummaryRow]]:
+        if not env_names or not policies or not difficulties:
+            raise ValueError("Expected environments, policies and difficulty levels")
+        if seeds_per_difficulty < 1 or base_seed < 0:
+            raise ValueError("Invalid seed configuration")
+        if any(level not in range(1, 6) for level in difficulties):
+            raise ValueError("Difficulty must be between 1 and 5")
+        if len(env_names) != len(set(env_names)) or len(difficulties) != len(set(difficulties)):
+            raise ValueError("Repeated environments or difficulty levels")
+
         logger: TrajectoryLogger | None = None
         if output_dir is not None and log_trajectories:
             logger = TrajectoryLogger(output_dir / "trajectories.jsonl")
