@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgentGym · Workbench</title><meta name="description" content="Compare agents on code repair, tool use and web navigation. A saved reservation provides stronger evidence than a message claiming success."><link rel="canonical" href="https://tabishsyed777.github.io/agentgym/workbench.html"><link rel="stylesheet" href="site.css"></head><body><div class="wrap"><header class="mast"><a class="identity" href="index.html">AgentGym</a><nav class="menu"><a href="index.html" >Overview</a><a href="workbench.html" aria-current="page">Workbench</a><a href="engineering.html" >Engineering</a><a href="results.html" >Results</a></nav></header><main><h1>Baseline explorer</h1><p class="lede">Filter by environment and compare policies at the same difficulty. Check how the baseline changes between web navigation and code repair.</p><div class="row"><span class="note">Browser simulation · Sample data only · Reload to start over</span><a class="btn" href="workbench.html">Restart demo</a></div><section id="demo" class="band reveal">
+      <div class="section-head">
+        <span class="section-kicker">Interactive Experience</span>
+        
+        <p>Evaluated across difficulties 1–5 (n-seeds=2, 10 episodes per env/policy).</p>
+      </div>
+      
+        <div class="grid-3" style="margin-bottom:18px">
+          <div class="card"><div class="card-title"><span>CodeFixEnv</span><span class="badge badge-acc">D1–D5</span></div><p class="body">5 Python libraries verified by held-out pytest outside the agent sandbox.</p></div>
+          <div class="card"><div class="card-title"><span>ToolUseEnv</span><span class="badge badge-acc">D1–D5</span></div><p class="body">Relational SQLite analytics checked on a clean verification DB (5e-5 tolerance).</p></div>
+          <div class="card"><div class="card-title"><span>WebEnv</span><span class="badge badge-ok">100% heuristic</span></div><p class="body">3 live FastAPI + Playwright apps asserting authoritative backend SQLite state.</p></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Multi-Environment Baseline Matrix</div>
+          <div class="tabs">
+            <button class="tab active" onclick="filterEnv('all',this)">all</button>
+            <button class="tab" onclick="filterEnv('codefix',this)">codefix</button>
+            <button class="tab" onclick="filterEnv('tooluse',this)">tooluse</button>
+            <button class="tab" onclick="filterEnv('web',this)">web</button>
+          </div>
+          <table><thead><tr><th>Env</th><th>Policy</th><th>Success Rate</th><th>Mean Reward</th><th>Mean Final Score</th><th>Mean Steps</th><th>Tamper</th></tr></thead><tbody id="eval-body"></tbody></table>
+        </div>
+        
+    </section><a class="action" href="results.html">Review the evidence →</a></main><div class="end"><a href="index.html#founder">Tabish Syed</a><a href="https://github.com/tabishsyed777/agentgym">GitHub ↗</a></div></div><script src="demo.js"></script></body></html>
